@@ -1,13 +1,21 @@
-# test function for handling /test uri with request and response
-def handle_greeting(request):
-    # grab values from request object
-    name = request['name']
 
-    # initialize a response object
-    response = {}
-    
-    # logic for sending response
-    response['greeting'] = 'Hello, ' + name
+def handle_greeting(data):
+    name = str(data.get("name", "World")).strip()
+    style = data.get("style", "Creative")
 
-    # return response object
-    return response
+    if not name:
+        name = "World"
+
+    greetings = {
+        "Creative": f"✨ Hello, {name}! You're amazing. Keep shining and creating wonderful things!",
+        "Funny": f"😂 Hey {name}! The world is lucky to have you!",
+        "Professional": f"💼 Welcome, {name}! Wishing you success and new opportunities.",
+        "Motivational": f"🔥 {name}, believe in yourself. Your journey to greatness starts today!"
+    }
+
+    return {
+        "success": True,
+        "name": name,
+        "style": style,
+        "message": greetings.get(style, greetings["Creative"])
+    }

@@ -1,22 +1,111 @@
+
 <!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Simple Flask Starter</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Greeting Generator</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-  <h3>Simple Flask Starter</h3>
-  <div class="container">
-    <div class="left">
-      <b>Request</b>
-      <textarea id="request">{"name":"world"}</textarea>
-      <button id="submit">Submit</button>
+
+<div class="container">
+
+    <h1>✨ Hello, World!</h1>
+    <p class="subtitle">Make every greeting special.</p>
+
+    <div class="card">
+
+        <h2>Create Your Greeting</h2>
+
+        <form id="greetingForm">
+
+            <label>Your Name</label>
+            <input type="text" id="name" value="World" required>
+
+            <label>Choose Greeting Style</label>
+
+            <select id="style">
+                <option value="Creative">✨ Creative</option>
+                <option value="Funny">😂 Funny</option>
+                <option value="Professional">💼 Professional</option>
+                <option value="Motivational">🔥 Motivational</option>
+            </select>
+
+            <button type="submit" id="submitBtn">
+                Generate Greeting ✨
+            </button>
+
+        </form>
+
+        <div id="result" class="result" hidden>
+            <h2 id="resultTitle"></h2>
+            <p id="resultMessage"></p>
+        </div>
+
+        <p id="error" class="error"></p>
+
     </div>
-    <div class="left">
-      <b>Response</b>
-      <textarea id="response"></textarea>
-    </div>
-  </div>
-  <script src="https://code.jquery.com/jquery-3.6.3.min.js" integrity="sha256-pvPw+upLPUjgMXY0G+8O0xUf+/Im1MZjXxxgOcBQBXU=" crossorigin="anonymous"></script>
-  <script src="{{ url_for('static', filename='main.js') }}" ></script>
+
+    <footer>Made with ❤️ using Python Flask</footer>
+
+</div>
+
+<script>
+document.getElementById("greetingForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const style = document.getElementById("style").value;
+
+    const button = document.getElementById("submitBtn");
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+
+    if (!name) {
+        error.textContent = "Please enter your name.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+    error.textContent = "";
+    result.hidden = true;
+
+    try {
+        const response = await fetch("/test", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({name, style})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        document.getElementById("resultTitle").textContent =
+            "Hello, " + data.name + "!";
+
+        document.getElementById("resultMessage").textContent =
+            data.message;
+
+        result.hidden = false;
+
+    } catch (err) {
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Generate Greeting ✨";
+    }
+});
+</script>
+
 </body>
+</html>
